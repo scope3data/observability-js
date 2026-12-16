@@ -96,6 +96,17 @@ Omitting `dataCollection` preserves the existing Sentry configuration. When supp
 | `enabled` | `boolean` | auto | Override automatic enable/disable logic. By default Pyroscope is enabled in `production` and `staging`. |
 | `serverAddress` | `string` | in-cluster address (deployed), `http://localhost:4040` (local) | Pyroscope server address. |
 | `tags` | `Record<string, string>` | `{}` | Additional tags attached to all profiles. `environment` is always included automatically. |
+| `wall` | `boolean` | `true` | Run the wall-clock profiler. |
+| `heap` | `boolean` | `true` | Run the heap profiler. Set to `false` to keep wall-clock profiling without the native heap profiler. |
+
+Both profilers run by default. Each is started individually, so turning one off does not affect the other. If both are `false`, Pyroscope is not initialized at all. These fields have no effect when Pyroscope itself is disabled.
+
+```ts
+init({
+  serviceName: 'my-service',
+  pyroscope: { heap: false },
+})
+```
 
 ### `OtlpConfig`
 
@@ -299,7 +310,7 @@ Several things happen without any additional configuration:
 - **Pyroscope initialization failures are caught** — if Pyroscope fails to start, the error is reported to Sentry and the process continues normally.
 - **Pyroscope and PostHog breadcrumbs are filtered** from Sentry by default via `filters.ignoredBreadcrumbPatterns`.
 - **Test environments are inert** — when `NODE_ENV=test`, `init()` resolves the config but skips all instrumentation. No Sentry, no Pyroscope, no OTel side effects.
-- **Pyroscope wall-clock and heap profiling** are both enabled by default (`collectCpuTime: true`, heap sampling every 512 KB).
+- **Pyroscope wall-clock and heap profiling** are both enabled by default (`collectCpuTime: true`, heap sampling every 512 KB). Disable either with `pyroscope.wall` / `pyroscope.heap`.
 - **OTLP spans are batched** with a max batch size of 512, a 5-second flush interval, and a 30-second export timeout.
 
 ## Environment variables
