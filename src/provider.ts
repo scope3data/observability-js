@@ -10,7 +10,7 @@ import {
   ATTR_SERVICE_VERSION,
 } from '@opentelemetry/semantic-conventions'
 import { ATTR_DEPLOYMENT_ENVIRONMENT_NAME } from '@opentelemetry/semantic-conventions/incubating'
-import Pyroscope from '@pyroscope/nodejs'
+import PyroscopeImport from '@pyroscope/nodejs'
 import * as Sentry from '@sentry/node'
 import {
   SentryPropagator,
@@ -22,6 +22,18 @@ import { errors as joseErrors } from 'jose'
 
 import { resetConfig, resolveConfig } from './config'
 import type { ObservabilityConfig, ResolvedConfig } from './types'
+
+/**
+ * The profiler API object. `@pyroscope/nodejs` is CommonJS and exports its API
+ * object as `default` while its named exports are only `init`, `start`, `stop`
+ * and `wrapWithLabels`. An ESM build gets that API object as the default
+ * import, but the CJS build binds the default import to the whole
+ * `module.exports`, where `startWallProfiling` and `startHeapProfiling` do not
+ * exist and the API object sits one level down at `.default`.
+ */
+const Pyroscope =
+  (PyroscopeImport as unknown as { default?: typeof PyroscopeImport })
+    .default ?? PyroscopeImport
 
 let initialized = false
 
