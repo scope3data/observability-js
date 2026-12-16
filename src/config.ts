@@ -61,6 +61,8 @@ export function resolveConfig(config: ObservabilityConfig): ResolvedConfig {
       enabled: pyroscopeEnabled,
       serverAddress: pyroscopeServerAddress,
       tags: config.pyroscope?.tags ?? {},
+      wall: config.pyroscope?.wall ?? true,
+      heap: config.pyroscope?.heap ?? true,
     },
 
     otlp: {

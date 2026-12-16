@@ -329,14 +329,26 @@ function initializePyroscope(config: ResolvedConfig): void {
     },
   }
 
+  const { wall, heap } = config.pyroscope
+
   console.log('Pyroscope initializing', {
     serverAddress: config.pyroscope.serverAddress,
     appName: config.serviceName,
+    wall,
+    heap,
   })
+
+  if (!wall && !heap) {
+    console.log('Pyroscope wall and heap profilers both disabled')
+    return
+  }
 
   try {
     Pyroscope.init(pyroscopeConfig)
-    Pyroscope.start()
+    // Start each profiler on its own rather than `Pyroscope.start()`, which
+    // always starts both and offers no way to skip the heap profiler.
+    if (wall) Pyroscope.startWallProfiling()
+    if (heap) Pyroscope.startHeapProfiling()
     console.log('Pyroscope profiling started successfully')
   } catch (error) {
     console.error('Pyroscope initialization failed', error)

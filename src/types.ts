@@ -61,6 +61,17 @@ export interface PyroscopeConfig {
   serverAddress?: string
   /** Additional tags attached to all Pyroscope profiles. */
   tags?: Record<string, string>
+  /**
+   * Run the wall-clock profiler. Defaults to `true`. Has no effect when
+   * Pyroscope itself is disabled.
+   */
+  wall?: boolean
+  /**
+   * Run the heap profiler. Defaults to `true`. Set to `false` to keep
+   * wall-clock profiling while skipping the native heap profiler. Has no
+   * effect when Pyroscope itself is disabled.
+   */
+  heap?: boolean
 }
 
 /** OpenTelemetry OTLP trace export configuration. */
@@ -173,6 +184,8 @@ export interface ResolvedConfig {
     enabled: boolean
     serverAddress: string
     tags: Record<string, string>
+    wall: boolean
+    heap: boolean
   }
 
   otlp: {
